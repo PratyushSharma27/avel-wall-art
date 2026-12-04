@@ -55,7 +55,6 @@ export default function Footer() {
               <li><Link to="/contact" className="hover:text-ivory transition-colors">Contact</Link></li>
               <li><Link to="/faq" className="hover:text-ivory transition-colors">FAQs</Link></li>
               <li><Link to="/track" className="hover:text-ivory transition-colors">Track Your Order</Link></li>
-              <li><Link to="/admin" className="hover:text-ivory transition-colors">Studio Admin</Link></li>
             </ul>
           </div>
 
