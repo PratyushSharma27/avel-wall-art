@@ -3,24 +3,35 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import ProductCard from "../components/ProductCard.jsx";
 import { ParallaxImage } from "../components/Parallax.jsx";
+import { FALLBACK_COLLECTIONS, FALLBACK_PRODUCTS } from "../lib/fallbackCatalog.js";
 
 export default function CollectionDetailPage() {
   const { slug } = useParams();
-  const [collection, setCollection] = useState(null);
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [collection, setCollection] = useState(
+    () => FALLBACK_COLLECTIONS.find((c) => c.slug === slug) || null
+  );
+  const [products, setProducts] = useState(() =>
+    FALLBACK_PRODUCTS.filter((p) => p.collection_slug === slug)
+  );
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setLoading(true);
+    setCollection(FALLBACK_COLLECTIONS.find((c) => c.slug === slug) || null);
+    setProducts(FALLBACK_PRODUCTS.filter((p) => p.collection_slug === slug));
     Promise.all([
-      fetch("/api/collections").then((r) => r.json()),
-      fetch(`/api/products?collection=${encodeURIComponent(slug)}`).then((r) => r.json()),
+      fetch("/api/collections").then((r) => (r.ok ? r.json() : null)),
+      fetch(`/api/products?collection=${encodeURIComponent(slug)}`).then((r) =>
+        r.ok ? r.json() : null
+      ),
     ])
       .then(([cData, pData]) => {
-        const found = (cData.collections || []).find((c) => c.slug === slug);
-        setCollection(found || null);
-        setProducts(pData.products || []);
+        if (cData?.collections?.length) {
+          const found = cData.collections.find((c) => c.slug === slug);
+          if (found) setCollection(found);
+        }
+        if (pData?.products) setProducts(pData.products);
       })
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, [slug]);
 

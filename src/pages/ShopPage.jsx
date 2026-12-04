@@ -2,13 +2,14 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SlidersHorizontal, Search, X } from "lucide-react";
 import { SIZES, FRAMES } from "../lib/format.js";
+import { FALLBACK_COLLECTIONS, FALLBACK_PRODUCTS } from "../lib/fallbackCatalog.js";
 import ProductCard from "../components/ProductCard.jsx";
 
 export default function ShopPage() {
   const [searchParams] = useSearchParams();
-  const [products, setProducts] = useState([]);
-  const [collections, setCollections] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(FALLBACK_PRODUCTS);
+  const [collections, setCollections] = useState(FALLBACK_COLLECTIONS);
+  const [loading, setLoading] = useState(false);
 
   const [collection, setCollection] = useState(searchParams.get("collection") || "all");
   const [format, setFormat] = useState(searchParams.get("format") || "all");
@@ -28,13 +29,14 @@ export default function ShopPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/products").then((r) => r.json()),
-      fetch("/api/collections").then((r) => r.json()),
+      fetch("/api/products").then((r) => (r.ok ? r.json() : null)),
+      fetch("/api/collections").then((r) => (r.ok ? r.json() : null)),
     ])
       .then(([pData, cData]) => {
-        setProducts(pData.products || []);
-        setCollections(cData.collections || []);
+        if (pData?.products?.length) setProducts(pData.products);
+        if (cData?.collections?.length) setCollections(cData.collections);
       })
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 

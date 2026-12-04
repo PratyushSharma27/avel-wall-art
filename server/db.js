@@ -66,7 +66,10 @@ export function getDb() {
   if (dbInstance) return dbInstance;
 
   const dbPath =
-    process.env.AVEL_DB_PATH || path.join(process.cwd(), "data", "avel.db");
+    process.env.AVEL_DB_PATH ||
+    (process.env.VERCEL
+      ? "/tmp/avel.db"
+      : path.join(process.cwd(), "data", "avel.db"));
   const dir = path.dirname(dbPath);
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });

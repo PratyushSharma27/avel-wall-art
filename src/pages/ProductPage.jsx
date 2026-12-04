@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import { Heart, Plus, Minus, ChevronDown, ShieldCheck, Truck, Frame, Sparkles } from "lucide-react";
 import { useStore } from "../context/StoreContext.jsx";
 import { formatINR, SIZES, FRAMES } from "../lib/format.js";
+import { FALLBACK_PRODUCTS } from "../lib/fallbackCatalog.js";
 import ProductCard from "../components/ProductCard.jsx";
 
 export default function ProductPage() {
@@ -10,9 +11,12 @@ export default function ProductPage() {
   const navigate = useNavigate();
   const { addToCart, wishlistIds, toggleWishlist } = useStore();
 
-  const [product, setProduct] = useState(null);
-  const [related, setRelated] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const fallbackProd = FALLBACK_PRODUCTS.find((p) => p.slug === slug) || null;
+  const [product, setProduct] = useState(fallbackProd);
+  const [related, setRelated] = useState(
+    FALLBACK_PRODUCTS.filter((p) => p.slug !== slug).slice(0, 4)
+  );
+  const [loading, setLoading] = useState(!fallbackProd);
 
   const [activeImage, setActiveImage] = useState(0);
   const [format, setFormat] = useState("Framed");
@@ -23,19 +27,25 @@ export default function ProductPage() {
   const [openAccordion, setOpenAccordion] = useState("paper");
 
   useEffect(() => {
-    setLoading(true);
+    const fb = FALLBACK_PRODUCTS.find((p) => p.slug === slug) || null;
+    if (fb) {
+      setProduct(fb);
+      setRelated(FALLBACK_PRODUCTS.filter((p) => p.slug !== slug).slice(0, 4));
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     setActiveImage(0);
     setQuantity(1);
     fetch(`/api/products/${encodeURIComponent(slug)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data) {
+        if (data?.product) {
           setProduct(data.product);
           setRelated(data.related || []);
-        } else {
-          setProduct(null);
         }
       })
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, [slug]);
 

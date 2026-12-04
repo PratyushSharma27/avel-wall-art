@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { FALLBACK_COLLECTIONS } from "../lib/fallbackCatalog.js";
 
 export default function CollectionsPage() {
-  const [collections, setCollections] = useState([]);
+  const [collections, setCollections] = useState(FALLBACK_COLLECTIONS);
 
   useEffect(() => {
     fetch("/api/collections")
-      .then((r) => r.json())
-      .then((d) => setCollections(d.collections || []))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.collections?.length) setCollections(d.collections);
+      })
       .catch(() => {});
   }, []);
 

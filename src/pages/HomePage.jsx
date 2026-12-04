@@ -9,6 +9,7 @@ import {
   ParallaxLayer,
   RevealOnScroll,
 } from "../components/Parallax.jsx";
+import { FALLBACK_COLLECTIONS, FALLBACK_PRODUCTS } from "../lib/fallbackCatalog.js";
 
 const LIFESTYLE_SPACES = [
   {
@@ -42,17 +43,19 @@ const LIFESTYLE_SPACES = [
 ];
 
 export default function HomePage() {
-  const [collections, setCollections] = useState([]);
-  const [bestsellers, setBestsellers] = useState([]);
+  const [collections, setCollections] = useState(FALLBACK_COLLECTIONS);
+  const [bestsellers, setBestsellers] = useState(
+    FALLBACK_PRODUCTS.filter((p) => p.is_bestseller === 1).slice(0, 4)
+  );
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/collections").then((r) => r.json()),
-      fetch("/api/products?bestseller=true").then((r) => r.json()),
+      fetch("/api/collections").then((r) => (r.ok ? r.json() : null)),
+      fetch("/api/products?bestseller=true").then((r) => (r.ok ? r.json() : null)),
     ])
       .then(([cData, pData]) => {
-        setCollections(cData.collections || []);
-        setBestsellers((pData.products || []).slice(0, 4));
+        if (cData?.collections?.length) setCollections(cData.collections);
+        if (pData?.products?.length) setBestsellers(pData.products.slice(0, 4));
       })
       .catch(() => {});
   }, []);
