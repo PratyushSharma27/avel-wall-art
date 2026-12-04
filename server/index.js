@@ -18,6 +18,52 @@ app.set("trust proxy", 1);
 const PORT = Number(process.env.PORT || 4000);
 const SESSION_COOKIE = "avel_session";
 const CART_COOKIE = "avel_cart_key";
+const SESSION_SECRET =
+  process.env.AVEL_SESSION_SECRET || "avel-studio-session-secret-change-in-production";
+
+function signSessionToken(user) {
+  const payload = {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    phone: user.phone || "",
+    role: user.role,
+    exp: Date.now() + 1000 * 60 * 60 * 24 * 14,
+  };
+  const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", SESSION_SECRET)
+    .update(encoded)
+    .digest("base64url");
+  return `${encoded}.${sig}`;
+}
+
+function verifySessionToken(token) {
+  if (!token || typeof token !== "string") return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [encoded, sig] = parts;
+  const expected = crypto
+    .createHmac("sha256", SESSION_SECRET)
+    .update(encoded)
+    .digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
+    if (!payload.exp || payload.exp < Date.now()) return null;
+    return {
+      id: payload.id,
+      email: payload.email,
+      name: payload.name,
+      phone: payload.phone || "",
+      role: payload.role,
+    };
+  } catch {
+    return null;
+  }
+}
 
 app.use(express.json());
 app.use(cookieParser());
@@ -35,6 +81,11 @@ function getCurrentUser(req) {
   const token = req.cookies?.[SESSION_COOKIE];
   if (!token) return null;
 
+  // Verify stateless signed session token first (works reliably across serverless instances)
+  const verified = verifySessionToken(token);
+  if (verified) return verified;
+
+  // Fallback for any legacy DB-backed session tokens
   const db = getDb();
   const row = db
     .prepare(
@@ -443,24 +494,21 @@ app.post("/api/auth/register", (req, res) => {
     .run(email, name, phone, hashPassword(password));
 
   const userId = Number(result.lastInsertRowid);
-  const token = crypto.randomBytes(32).toString("hex");
+  const newUser = { id: userId, email, name, phone, role: "customer" };
+  const token = signSessionToken(newUser);
   const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 14);
-  db.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)").run(
-    token,
-    userId,
-    expiresAt.toISOString()
-  );
 
   mergeGuestDataIntoUser(req.cookies?.[CART_COOKIE], userId);
 
   res.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL),
+    path: "/",
     expires: expiresAt,
   });
 
-  res.status(201).json({ user: { id: userId, email, name, phone, role: "customer" } });
+  res.status(201).json({ user: newUser });
 });
 
 app.post("/api/auth/login", (req, res) => {
@@ -479,26 +527,27 @@ app.post("/api/auth/login", (req, res) => {
     return res.status(401).json({ error: "Invalid email or password." });
   }
 
-  const token = crypto.randomBytes(32).toString("hex");
+  const authUser = {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    phone: user.phone,
+    role: user.role,
+  };
+  const token = signSessionToken(authUser);
   const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 14);
-  db.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)").run(
-    token,
-    user.id,
-    expiresAt.toISOString()
-  );
 
   mergeGuestDataIntoUser(req.cookies?.[CART_COOKIE], user.id);
 
   res.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL),
+    path: "/",
     expires: expiresAt,
   });
 
-  res.json({
-    user: { id: user.id, email: user.email, name: user.name, phone: user.phone, role: user.role },
-  });
+  res.json({ user: authUser });
 });
 
 app.post("/api/auth/logout", (req, res) => {

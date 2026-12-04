@@ -8,6 +8,7 @@ export default function AdminDashboardPage() {
   const { user, refreshUser, logout, showToast } = useStore();
   const [loginForm, setLoginForm] = useState({ email: "admin@avel.in", password: "" });
   const [loginError, setLoginError] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
   const [tab, setTab] = useState("products");
 
   const [products, setProducts] = useState([]);
@@ -59,16 +60,37 @@ export default function AdminDashboardPage() {
   const handleAdminLogin = async (e) => {
     e.preventDefault();
     setLoginError("");
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(loginForm),
-    });
-    const data = await res.json();
-    if (!res.ok) return setLoginError(data.error || "Invalid credentials.");
-    if (data.user?.role !== "admin") return setLoginError("This account does not have Studio Admin privileges.");
-    await refreshUser();
+    setLoggingIn(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(loginForm),
+      });
+      const text = await res.text();
+      let data = {};
+      try {
+        data = JSON.parse(text);
+      } catch {
+        setLoginError("Server returned an unexpected response. Please redeploy or check API logs.");
+        return;
+      }
+      if (!res.ok) {
+        setLoginError(data.error || "Invalid credentials.");
+        return;
+      }
+      if (data.user?.role !== "admin") {
+        setLoginError("This account does not have Studio Admin privileges.");
+        return;
+      }
+      await refreshUser();
+      await loadAdminData();
+    } catch {
+      setLoginError("Network error while contacting AVÉL Studio API.");
+    } finally {
+      setLoggingIn(false);
+    }
   };
 
   const handleSaveProduct = async (e) => {
@@ -187,10 +209,21 @@ export default function AdminDashboardPage() {
             <input type="password" required value={loginForm.password} onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })} placeholder="••••••••" className="input-luxury" />
           </div>
           {loginError && <p className="text-xs text-red-700">{loginError}</p>}
-          <button type="submit" className="btn-primary w-full">Enter Studio Admin</button>
-          <p className="text-[11px] text-charcoal-light pt-3 border-t border-charcoal/10">
-            Default local admin: <code>admin@avel.in</code> / <code>AvelAdmin2026!</code>
-          </p>
+          <button type="submit" disabled={loggingIn} className="btn-primary w-full">
+            {loggingIn ? "Signing In..." : "Enter Studio Admin"}
+          </button>
+          <div className="pt-3 border-t border-charcoal/10 flex items-center justify-between gap-2 text-[11px] text-charcoal-light">
+            <span>
+              Default: <code>admin@avel.in</code> / <code>AvelAdmin2026!</code>
+            </span>
+            <button
+              type="button"
+              onClick={() => setLoginForm({ email: "admin@avel.in", password: "AvelAdmin2026!" })}
+              className="underline text-charcoal hover:text-champagne-dark shrink-0"
+            >
+              Auto-fill
+            </button>
+          </div>
         </form>
       </div>
     );
