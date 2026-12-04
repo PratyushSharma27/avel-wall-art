@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: avel-wall-art
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22.22.2"
+      - key: AVEL_ADMIN_EMAIL
+        value: admin@avel.in
+      - key: AVEL_ADMIN_PASSWORD
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false

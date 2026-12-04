@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-cormorant: "Cormorant Garamond", "Didot", "Bodoni MT", Georgia, serif;
+    --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  html {
+    background-color: #F5F0E7;
+    color: #171717;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  body {
+    background-color: #F5F0E7;
+    color: #171717;
+    font-feature-settings: "kern" 1, "liga" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #C5AE85;
+    color: #171717;
+  }
+}
+
+@layer utilities {
+  .champagne-rule {
+    background: linear-gradient(90deg, transparent, #C5AE85, transparent);
+    height: 1px;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center bg-charcoal text-ivory px-7 py-3.5 text-[11px] uppercase tracking-[0.2em] font-medium transition-all duration-300 hover:bg-charcoal-muted border border-charcoal disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center bg-transparent text-charcoal px-7 py-3.5 text-[11px] uppercase tracking-[0.2em] font-medium transition-all duration-300 border border-charcoal/40 hover:border-charcoal hover:bg-charcoal hover:text-ivory disabled:opacity-50;
+  }
+
+  .btn-champagne {
+    @apply inline-flex items-center justify-center bg-champagne text-charcoal px-7 py-3.5 text-[11px] uppercase tracking-[0.2em] font-medium transition-all duration-300 hover:bg-champagne-dark hover:text-ivory;
+  }
+
+  .input-luxury {
+    @apply w-full bg-ivory-light border border-charcoal/20 px-4 py-3 text-sm text-charcoal placeholder:text-charcoal-light focus:outline-none focus:border-charcoal transition-colors;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-editorial {
+  animation: fadeIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
