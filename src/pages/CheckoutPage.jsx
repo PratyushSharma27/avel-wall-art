@@ -13,7 +13,7 @@ export default function CheckoutPage() {
     address_line1: "",
     address_line2: "",
     city: "",
-    state: "Maharashtra",
+    state: "Delhi",
     pincode: "",
     payment_method: "razorpay",
   });
@@ -218,7 +218,7 @@ export default function CheckoutPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-[10px] uppercase tracking-[0.2em] text-charcoal-muted mb-1.5">City *</label>
-                <input type="text" required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Mumbai" className="input-luxury" />
+                <input type="text" required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="New Delhi" className="input-luxury" />
               </div>
               <div>
                 <label className="block text-[10px] uppercase tracking-[0.2em] text-charcoal-muted mb-1.5">State *</label>
@@ -228,7 +228,7 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <label className="block text-[10px] uppercase tracking-[0.2em] text-charcoal-muted mb-1.5">PIN Code *</label>
-                <input type="text" required maxLength={6} pattern="\d{6}" value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value.replace(/\D/g, "") })} placeholder="400001" className="input-luxury" />
+                <input type="text" required maxLength={6} pattern="\d{6}" value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value.replace(/\D/g, "") })} placeholder="110030" className="input-luxury" />
               </div>
             </div>
           </section>

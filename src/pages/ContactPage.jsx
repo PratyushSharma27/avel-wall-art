@@ -119,7 +119,7 @@ export default function ContactPage() {
             <div>
               <h3 className="text-xs uppercase tracking-[0.2em] text-charcoal font-medium">AVÉL Framing Studio</h3>
               <p className="text-sm text-charcoal-muted mt-1.5 font-light leading-relaxed">
-                Kala Ghoda Design District, Fort<br />Mumbai, Maharashtra 400001, India
+                Mehrauli Design District, South Delhi<br />New Delhi, Delhi 110030, India
               </p>
             </div>
           </div>

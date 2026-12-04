@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 const POLICIES = {
   shipping: {
     title: "Shipping & Delivery",
-    subtitle: "Insured pan-India dispatch from our Mumbai framing studio.",
+    subtitle: "Insured pan-India dispatch from our New Delhi framing studio.",
     sections: [
       {
         heading: "Made-to-Order Production",

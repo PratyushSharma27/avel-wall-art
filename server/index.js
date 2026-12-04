@@ -819,7 +819,7 @@ app.post("/api/orders", (req, res) => {
     {
       status: "confirmed",
       label: "Order Confirmed",
-      location: "AVÉL Studio, Mumbai",
+      location: "AVÉL Studio, New Delhi",
       timestamp: new Date().toISOString(),
       note: "Order received and queued for archival giclée printing.",
     },
@@ -953,7 +953,7 @@ app.patch("/api/orders/:orderNumber", (req, res) => {
     history.push({
       status: newStatus,
       label: newStatus.charAt(0).toUpperCase() + newStatus.slice(1),
-      location: String(req.body.location || "AVÉL Studio, Mumbai"),
+      location: String(req.body.location || "AVÉL Studio, New Delhi"),
       timestamp: new Date().toISOString(),
       note: String(req.body.note || `Order status updated to ${newStatus}.`),
     });
